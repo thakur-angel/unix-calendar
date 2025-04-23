@@ -46,11 +46,11 @@
  * @param next A pointer to the next event in the linked list.
  */
 typedef struct event {
-  int id;
-  char *name;
-  time_t start_time;
-  time_t end_time;
-  struct event *next;
+    int id;
+    char *name;
+    time_t start_time;
+    time_t end_time;
+    struct event *next;
 } event_t;
 
 /**
@@ -64,9 +64,9 @@ typedef struct event {
  * @param events A pointer to the head of the linked list of events.
  */
 typedef struct day {
-  time_t date;
-  int num_events;
-  event_t *events;
+    time_t date;
+    int num_events;
+    event_t *events;
 } day_t;
 
 /**
@@ -82,7 +82,7 @@ typedef struct day {
  * @param days An array of days of length 7.
  */
 typedef struct week {
-  day_t days[DAYS_IN_WEEK];
+    day_t days[DAYS_IN_WEEK];
 } week_t;
 
 /**
