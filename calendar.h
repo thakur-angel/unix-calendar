@@ -101,7 +101,7 @@ extern week_t *calendar;
 |                                                                              |
 |******************************************************************************/
 
-// Implemented for you in calendar.c
+// Implemented for you in callib.c
 
 /**
  * Print an event.

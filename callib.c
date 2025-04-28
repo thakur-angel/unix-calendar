@@ -240,7 +240,7 @@ void write_cal(const char *filename) {
     fclose(file);
 }
 
-static void shell_show_help() {
+static void shell_show_help(void) {
     puts("Available shell commands:\n"
          "  (w)rite      write a calendar to a .unical file\n"
          "  (c)reate     create calendar event\n"
@@ -314,7 +314,7 @@ int read_interval(time_t *start, time_t *end) {
     return 1;
 }
 
-static void shell_load() {
+static void shell_load(void) {
     FILE *fp = popen("ls *.unical", "r");
     if (fp == NULL) {
         perror("popen failed");
@@ -344,8 +344,9 @@ static void shell_load() {
     }
     if (file_path[0] == '\0') {
         do {
-            char *first_date_str = readline("Enter the date of the first day in "
-                                            "the calendar in the form YYYY-MM-DD");
+            char *first_date_str =
+                readline("Enter the date of the first day in "
+                         "the calendar in the form YYYY-MM-DD");
             struct tm tm;
             tm.tm_hour = 0;
             tm.tm_min = 0;
@@ -367,7 +368,7 @@ static void shell_load() {
     free(file_path);
 }
 
-static void shell_write() {
+static void shell_write(void) {
     char *file_path = readline("Enter the path of the file to write to");
     CHECK_EOF(file_path)
     if (file_path[0] == '\0') {
@@ -379,7 +380,7 @@ static void shell_write() {
     free(file_path);
 }
 
-static void shell_create() {
+static void shell_create(void) {
     char *name = readline("Enter the name of the event");
     CHECK_EOF(name)
 
@@ -397,8 +398,8 @@ static void shell_create() {
     free(name);
 }
 
-static void shell_search();
-static void shell_remove() {
+static void shell_search(void);
+static void shell_remove(void) {
     char *id = readline("Enter the ID of the event to remove. If you don't "
                         "know, enter \"search\" to perform a search by name");
     CHECK_EOF(id)
@@ -424,7 +425,7 @@ static void shell_remove() {
     free(id);
 }
 
-static void shell_search() {
+static void shell_search(void) {
     char *query =
         readline("Enter a part of the name of the event to search for");
     CHECK_EOF(query);
@@ -450,7 +451,7 @@ static void shell_search() {
     free(query);
 }
 
-static void shell_move() {
+static void shell_move(void) {
     char *id = readline("Enter the ID of the event to reschedule. If you don't "
                         "know, enter \"search\" to perform a search by name");
     CHECK_EOF(id)
@@ -480,7 +481,7 @@ static void shell_move() {
     }
 }
 
-static void shell_duplicate() {
+static void shell_duplicate(void) {
     char *id = readline("Enter the ID of the event to duplicate. If you don't "
                         "know, enter \"search\" to perform a search by name");
     CHECK_EOF(id)
@@ -542,7 +543,7 @@ int main(int argc, char *argv[]) {
     }
     while (1) {
         char *input = readline("unical");
-        if (input == NULL || input[0] == EOF) {
+        if (input == NULL) {
             free_week(calendar);
             return 0;
         }
@@ -567,6 +568,7 @@ int main(int argc, char *argv[]) {
             break;
         case 'q':
             free_week(calendar);
+            free(input);
             return 0;
         case 'p':
             print_week_aligned(calendar);
