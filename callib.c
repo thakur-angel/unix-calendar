@@ -179,11 +179,11 @@ time_t combine_date_time(time_t date, time_t time) {
     return mktime(&date_cmp);
 }
 
-void read_cal(const char *filename) {
+static int read_cal(const char *filename) {
     FILE *file = fopen(filename, "r");
     if (!file) {
         perror("Error opening file");
-        exit(EXIT_FAILURE);
+        return 1;
     }
 
     calendar = malloc(sizeof(week_t));
@@ -217,9 +217,10 @@ void read_cal(const char *filename) {
         day_index++;
     }
     fclose(file);
+    return 0;
 }
 
-void write_cal(const char *filename) {
+static void write_cal(const char *filename) {
     FILE *file = fopen(filename, "w");
     if (!file) {
         perror("Error opening output file");
@@ -359,8 +360,9 @@ static void shell_load(void) {
             }
             free(first_date_str);
         } while (calendar == NULL);
-    } else {
-        read_cal(file_path);
+    } else if (read_cal(file_path) != 0) {
+        free(file_path);
+        exit(EXIT_FAILURE);
     }
     puts("Calendar initialized");
     printf("The first day of the calendar starts at %s\n",

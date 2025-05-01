@@ -101,86 +101,8 @@ extern week_t *calendar;
 |                                                                              |
 |******************************************************************************/
 
-// Implemented for you in callib.c
-
-/**
- * Print an event.
- *
- * @param event A pointer to the event to be printed.
- * @param prefix A string to be printed before the event details.
- */
-void print_event(event_t *event, const char *prefix);
-
-/**
- * Print a day, including all the events scheduled on that day.
- *
- * @param day A pointer to the day to be printed.
- */
-void print_day(day_t *day);
-
-/**
- * Print a day, including all the events scheduled on that day, but
- * aligned to the start of each time interval.
- *
- * Since the events are printed in a 15-minute interval format, the
- * maximum number of events in a day is 96 (24 hours * 4 intervals).
- *
- * @param day A pointer to the day to be printed.
- */
-void print_day_aligned(day_t *day);
-
-/**
- * Print a calendar week, including all the events scheduled.
- *
- * @param week A pointer to the week to be printed.
- */
-void print_week(week_t *week);
-
-/**
- * Print a calendar week, including all the events scheduled, but
- * aligned to the start of each time interval.
- *
- * Since the events are printed in a 15-minute interval format, the
- * maximum number of events in a week is 672 (7 days * 24 hours * 4 intervals).
- *
- * Each event name is printed in a 16-character wide column.
- *  * A day is printed as:
- * "| 00X 0123456789abcdef " --> 23 characters
- * Thus, each line is formatted as follows:
- *
- * 15:30 || 042 Meeting With Ali | 043 Lunch With Bob | ...
- * 1     7                       28
- * where Alice's name was truncated to "Ali". Thus,
- * each line is 7 + 7(23) = 168 characters long.
- *
- */
-void print_week_aligned(week_t *week);
-
-/**
- * Read a unical file and create a calendar based
- * on the information provided in the file.
- *
- * @param filename Name of file to read from.
- */
-void read_cal(const char *filename);
-
-/**
- * Write the current calendar into a unical file.
- *
- * @param filename Name of file to write to.
- */
-void write_cal(const char *filename);
-
-/**
- * Initialize the global `calendar` variable as a 7-day calendar whose
- * first day starts at the given time. The initialized calendar shall contain
- * no events.
- *
- * @param first_day The date of the first day in the calendar. After this
- *                  function terminates, `calendar.days[0].date` should be set
- *                  to the value of this parameter.
- */
-void setup_calendar(time_t first_day);
+// These are implemented for you in callib.c
+// You should make use of them in calendar.c
 
 /**
  * Check if the two given times fall within the same date in local time (PT).
