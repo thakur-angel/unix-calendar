@@ -114,9 +114,9 @@ extern week_t *calendar;
 int same_date(time_t time1, time_t time2);
 
 /**
- * Combine the date (year-month-day) portion of one time_t value with the time
+ * Combine the date portion (year-month-day) of one time_t value with the time
  * portion (hour-minute-second) of a different time_t value. This is useful for
- * implementing reschedule_event.
+ * implementing duplicate_event.
  *
  * Example: combine_date_time([MAY 5 12 AM], [MAY 7 9 AM]) returns [MAY 5 9 AM]
  * by taking the date portion from the first parameter (MAY 5) with the time
