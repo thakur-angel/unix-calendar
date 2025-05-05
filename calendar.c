@@ -135,9 +135,34 @@ int reschedule_event(week_t *week, int id, time_t start_time, time_t end_time) {
 }
 
 int duplicate_event(week_t *week, int id, int day) {
-    
+    event_t *event_copy = find_event(week, id);
+    if(event_copy == NULL){
+        return -2;
+    } 
+    int original_day = event_copy->start_time - week->date
+    time_t copy_to_start = week->start_time+(86400*day);
+    time_t copy_to_end = ;
+
+    int add_success = add_event(week, )
 }
 
 void free_week(week_t *week) {
-    // TODO
+    week_t *temp = *week;
+    while(week != NULL){
+        event_t *events = week->events;
+        event_t *temp_e = week->events;
+        while(events != NULL){
+            temp_e = events;
+            events = events->next;
+            free(temp_e);
+        }
+        free(events);
+        free(temp_e);
+        temp = NULL;
+        week = week->next;
+        free(temp);
+    }
+    free(temp);
+    free(week);
+    temp = NULL;
 }
