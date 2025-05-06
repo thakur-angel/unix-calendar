@@ -30,8 +30,6 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
     new_event->next = NULL;
     new_event->start_time = start_time;
     new_event->end_time = end_time;
-    id_values++;
-    new_event->id = id_values;
     char *name_ptr = malloc(strlen(name)+1);
     strcpy(name_ptr, name);
     new_event->name = name_ptr;
@@ -43,57 +41,63 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
             if(day_events == NULL){
                 ptr->events = new_event;
                 ptr->num_events++;
+                new_event->id = id_values++;
                 return new_event->id;
             }
             if(start_time < day_events->start_time){
                 if(end_time > day_events->start_time){
                     free(new_event);
                     new_event = NULL;
-                    id_nums--;
                     return -1;
                 }
                 new_event->next = day_events;
+                ptr->num_events++;
                 ptr->events = new_event;
+                new_event->id = id_values++;
                 return new_event->id;
             }
-
             while(day_events != NULL && day_events->next != NULL){
                 if(day_events->start_time < start_time && day_events->next->start_time > start_time){
-                    if(end_time > day_events->next->start_time){
+                    if(end_time > day_events->next->start_time || start_time < day_events->end_time){
                         free(new_event);
                         new_event = NULL;
-                        id_nums--;
                         return -1;
                     }
                     new_event->next = day_events->next;
                     day_events->next = new_event;
                     ptr->num_events++;
+                    new_event->id = id_values++;
                     return new_event->id;
                 }
                 day_events = day_events->next;
             }
             if(day_events){
+                if(start_time < day_events->end_time){
+                    free(new_event);
+                    new_event = NULL;
+                    return -1;
+                }
                 day_events->next = new_event;
                 ptr->num_events++;
+                new_event->id = id_values++;
                 return new_event->id;
             }
         }
     }
     free(new_event);
     new_event = NULL;
-    id_nums--;
     return -1;
 }
 
 int remove_event(week_t *week, int id) {
     for(int i = 0; i<7; i++){
-        event_t *day_events = week->days[0].events;
+        event_t *day_events = week->days[i].events;
         event_t *prev_event = NULL;       
         while(day_events != NULL){
             if(id == day_events->id){
                 if(prev_event == NULL){
                     event_t *temp = day_events;
-                    day_events = day_events->next;
+                    week->days[i].events = day_events->next;
                     free(temp);
                     temp = NULL;
                     week->days[i].num_events--;
@@ -116,15 +120,15 @@ int search_event(week_t *week, const char *query, event_t *results[]) {
     int index = 0;
     for(int i = 0; i<7; i++){
         event_t *event_ptr = week->days[i].events;
-        while(event_ptr != NULL){
-            if(event_ptr->name != NULL && strstr(event_ptr->name, query) != NULL){
+        while(event_ptr != NULL && index < 10){
+            if(event_ptr->name != NULL && strcasestr(event_ptr->name, query) != NULL){
                 results[index] = event_ptr;
                 index++;
             }
             event_ptr = event_ptr->next;
         }
     }
-    return index+1;
+    return index;
 }
 
 event_t *find_event(week_t *week, int id){
@@ -143,11 +147,20 @@ event_t *find_event(week_t *week, int id){
 
 int reschedule_event(week_t *week, int id, time_t start_time, time_t end_time) {
     event_t *copy = find_event(week, id);
+    if(copy == NULL){
+        return -1;
+    }
     char *copy_name = copy->name;
 
     int remove_success = remove_event(week, id);
     id_values--;
     int add_success = add_event(week, start_time, end_time, copy_name);
+
+    event_t *copy_t = find_event(week, add_success);
+    if(copy_t == NULL){
+        return -1;
+    }
+    copy_t->id = id;
 
     if(add_success != -1 && remove_success != -1){
         return 0;
@@ -156,6 +169,7 @@ int reschedule_event(week_t *week, int id, time_t start_time, time_t end_time) {
 }
 
 int duplicate_event(week_t *week, int id, int day) {
+
     event_t *event_copy = find_event(week, id);
     if(event_copy == NULL){
         return -2;
@@ -163,6 +177,10 @@ int duplicate_event(week_t *week, int id, int day) {
 
     time_t st_time = combine_date_time(week->days[day].date, event_copy->start_time);
     time_t end_time = combine_date_time(week->days[day].date, event_copy->end_time);
+
+    if(st_time == event_copy->start_time){
+        return -1;
+    }
 
     int add_success = add_event(week, st_time, end_time, event_copy->name);
 
