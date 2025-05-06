@@ -476,10 +476,15 @@ static void shell_move(void) {
     if (!read_interval(&start, &end)) {
         return;
     }
-    if (reschedule_event(calendar, idnum, start, end) == 0) {
+    int result = reschedule_event(calendar, idnum, start, end);
+    if (result == 0) {
         printf("Successfully rescheduled event %d\n", idnum);
-    } else {
+    } else if (result == 1) {
         printf("Event %d not found\n", idnum);
+    } else if (result == -1) {
+        printf("Failed to reschedule: Date out of range or conflict found\n");
+    } else {
+        printf("reschedule_event returned unknown code: %d\n", result);
     }
 }
 
