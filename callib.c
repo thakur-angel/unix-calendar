@@ -186,7 +186,7 @@ static int read_cal(const char *filename) {
         return 1;
     }
 
-    calendar = malloc(sizeof(week_t));
+    calendar = NULL;
     char line[MAX_CAL_LINE_LENGTH];
     int day_index = 0;
 
@@ -196,9 +196,9 @@ static int read_cal(const char *filename) {
         time_t date = (time_t)atol(strsep(&day_str, ","));
         int num_events = atoi(strsep(&day_str, ","));
 
-        calendar->days[day_index].date = date;
-        calendar->days[day_index].num_events = 0;
-        calendar->days[day_index].events = NULL;
+        if (calendar == NULL) {
+            setup_calendar(date);
+        }
 
         for (int i = 0; i < num_events; i++) {
             fgets(line, sizeof(line), file);
@@ -476,10 +476,15 @@ static void shell_move(void) {
     if (!read_interval(&start, &end)) {
         return;
     }
-    if (reschedule_event(calendar, idnum, start, end) == 0) {
+    int result = reschedule_event(calendar, idnum, start, end);
+    if (result == 0) {
         printf("Successfully rescheduled event %d\n", idnum);
-    } else {
+    } else if (result == 1) {
         printf("Event %d not found\n", idnum);
+    } else if (result == -1) {
+        printf("Failed to reschedule: Date out of range or conflict found\n");
+    } else {
+        printf("reschedule_event returned unknown code: %d\n", result);
     }
 }
 

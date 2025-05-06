@@ -103,6 +103,7 @@ extern week_t *calendar;
 
 // These are implemented for you in callib.c
 // You should make use of them in calendar.c
+// You should NEVER have to call any function declared in time.h directly!
 
 /**
  * Check if the two given times fall within the same date in local time (PT).
@@ -126,15 +127,17 @@ time_t combine_date_time(time_t date, time_t time);
 
 // This macro represents May 5, 2025 12:00 AM PDT in Unix time.
 // You may use this macro when testing your code.
+// NOTE: Your calendar should support any start date representable in Unix time.
 #define MAY_5 1746428400
 
 //------------------------------------------------------------------------------
 // TODO Your task is to implement the following functions:
 
 /**
- * Add a new event to the calendar.
+ * Add a new event to the calendar. Find the correct day to insert the new event
+ * into using the same_date function declared above.
  *
- * You should assume that the following conditions are always true:
+ * You may assume that the following conditions are always true:
  *  - start_time < end_time
  *  - same_date(start_time, end_time)
  *  - malloc always succeeds
@@ -144,6 +147,10 @@ time_t combine_date_time(time_t date, time_t time);
  * The new event's ID should be 1 + the previously issued event ID.
  * The ID of the first event added should be 1. The IDs of removed events shall
  * not be reused.
+ *
+ * The new event is considered "OUT OF RANGE" if it is not on the same date as
+ * any of the 7 days in the week. For example, for a calendar from May 12 to May
+ * 18, any event on May 11 falls out of range.
  *
  * @param week A pointer to the week to which the event will be added.
  * @param start_time The start time of the event in Unix time format.
@@ -172,11 +179,12 @@ int remove_event(week_t *week, int id);
  * Traverse each day_t from week->days[0] to week->days[6], appending event_t
  * pointers to results as each matching event is found.
  *
+ * Hint: Check out the man page for `strcasestr`.
+ *
  * @param week A pointer to the week in which to search for the event.
  * @param query Part of the name of the event to be searched for.
  *              The query should match all names that *contain* it as a
  *              substring (case-insensitive).
- *              Hint: Check out the man page for `strcasestr`.
  * @param results An array to write the search results into. Assume that the
  *                array has enough space to hold 10 event pointers.
  * @return The number of matched events.
