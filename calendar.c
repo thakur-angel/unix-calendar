@@ -27,7 +27,6 @@ static int id_values = 0;
 
 // Refer to calendar.h for the required behaviors 
 int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
-    week_t *ptr = *week;
     event_t *new_event = malloc(sizeof(event_t));
     new_event->start_time = start_time;
     new_event->end_time = end_time;
@@ -35,10 +34,17 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
     new_event->id = id_values;
     new_event->name = name;
     
-    while(ptr != NULL){
+    for(int i = 0; i<7; i++){
+        day_t *ptr = &week->days[i];
         if(start_time > ptr->date && start_time < ptr->date+86400){
-            event_t *day_events = *(ptr->events);
-            event_t *prev_event = NULL;
+            event_t *day_events = ptr->events;
+            if(day_events == NULL){
+                day_events = new_event;
+                return new_event->id;
+            }
+            if(start_time < day_events->start_time){
+                new_event->next = day_events;
+            }
             while(day_events->next != NULL){
                 if(day_events->start_time < start_time && day_events->next->start-time > start_time){
                     if(end_time > day_events->next->start_time){
@@ -60,10 +66,9 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
 }
 
 int remove_event(week_t *week, int id) {
-    week_t *ptr = *week;
-    while(ptr != NULL){
-        event_t *day_events = *(ptr->events);
-        event_t *prev_event = NULL
+    for(int i = 0; i<7; i++){
+        event_t *day_events = week->days[0].events;
+        event_t *prev_event = NULL;       
         while(day_events != NULL){
             if(id == day_events->id){
                 if(prev_event == NULL){
@@ -81,39 +86,34 @@ int remove_event(week_t *week, int id) {
             prev_event = day_events;
             day_events = day_events->next;
         }
-        ptr = ptr->next;
     }
     return -1;
 }
 
 int search_event(week_t *week, const char *query, event_t *results[]) {
-    week_t *ptr = *week;
     int index = 0;
-    while(ptr != NULL){
-        event_t event_ptr = *(ptr->events);
+    for(int i = 0; i<7; i++){
+        event_t *event_ptr = week->days[i].events;
         while(event_ptr != NULL){
             if(strstr(event_ptr->name, query) != NULL){
-                results[index] = event_ptr;
+                *results[index] = *event_ptr;
             }
             event_ptr = event_ptr->next;
         }
-        ptr = ptr->next;
     }
     return index+1;
 }
 
 event_t *find_event(week_t *week, int id){
-    week_t *ptr = *week;
-    int index = 0;
-    while(ptr != NULL){
-        event_t event_ptr = ptr->events;
-        while(event_ptr != NULL){
-            if(event_ptr->id == id){
-                return event_ptr;
+    for(int i = 0; i < 7; i++){
+        day_t *day = &week->days[i];
+        event_t *event = day->events;
+        while(event != NULL){
+            if(event->id == id){
+                return event;
             }
-            event_ptr = event_ptr->next;
+            event = event->next;
         }
-        ptr = ptr->next;
     }
     return NULL;   
 }
@@ -139,30 +139,26 @@ int duplicate_event(week_t *week, int id, int day) {
     if(event_copy == NULL){
         return -2;
     } 
-    int original_day = event_copy->start_time - week->date
-    time_t copy_to_start = week->start_time+(86400*day);
-    time_t copy_to_end = ;
 
-    int add_success = add_event(week, )
+    time_t st_time = combine_date_time(week[day], event_copy->start_time);
+    time_t end_time = combine_date_time(week[day], event_copy->end_time);
+
+    int add_success = add_event(week, st_time, end_time, event_copy->name);
+
+    return add_success;
 }
 
 void free_week(week_t *week) {
-    week_t *temp = *week;
-    while(week != NULL){
-        event_t *events = week->events;
-        event_t *temp_e = week->events;
+    for(int i = 0; i < 7; i++){
+        event_t *events = week->days[i].events;
+        event_t *temp = events;
         while(events != NULL){
-            temp_e = events;
+            temp = events;
             events = events->next;
-            free(temp_e);
+            free(temp);
         }
-        free(events);
-        free(temp_e);
-        temp = NULL;
-        week = week->next;
-        free(temp);
+        week->days[i].events = NULL;
+        week->days[i].num_events = 0;
     }
-    free(temp);
     free(week);
-    temp = NULL;
 }
