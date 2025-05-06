@@ -1,6 +1,5 @@
 /**
- * CSE 29: Systems Programming and Software Tools
- * Spring Quarter 2025
+
  * Programming Assignment 2
  *
  * calendar.c
@@ -28,11 +27,14 @@ static int id_values = 0;
 // Refer to calendar.h for the required behaviors 
 int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
     event_t *new_event = malloc(sizeof(event_t));
+    new_event->next = NULL;
     new_event->start_time = start_time;
     new_event->end_time = end_time;
     id_values++;
     new_event->id = id_values;
-    new_event->name = name;
+    char *name_ptr = malloc(strlen(name)+1);
+    strcpy(name_ptr, name);
+    new_event->name = name_ptr;
     
     for(int i = 0; i<7; i++){
         day_t *ptr = &week->days[i];
@@ -47,13 +49,20 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
                 if(end_time > day_events->start_time){
                     free(new_event);
                     new_event = NULL;
+                    id_nums--;
                     return -1;
                 }
                 new_event->next = day_events;
+                ptr->events = new_event;
+                return new_event->id;
             }
-            while(day_events->next != NULL){
+
+            while(day_events != NULL && day_events->next != NULL){
                 if(day_events->start_time < start_time && day_events->next->start_time > start_time){
                     if(end_time > day_events->next->start_time){
+                        free(new_event);
+                        new_event = NULL;
+                        id_nums--;
                         return -1;
                     }
                     new_event->next = day_events->next;
@@ -63,13 +72,16 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
                 }
                 day_events = day_events->next;
             }
-            day_events->next = new_event;
-            ptr->num_events++;
-            return new_event->id;
+            if(day_events){
+                day_events->next = new_event;
+                ptr->num_events++;
+                return new_event->id;
+            }
         }
     }
     free(new_event);
     new_event = NULL;
+    id_nums--;
     return -1;
 }
 
@@ -84,9 +96,11 @@ int remove_event(week_t *week, int id) {
                     day_events = day_events->next;
                     free(temp);
                     temp = NULL;
+                    week->days[i].num_events--;
                     return 0;
                 }
                 prev_event->next = day_events->next;
+                week->days[i].num_events--;
                 free(day_events);
                 day_events = NULL;
                 return 0;
@@ -103,8 +117,9 @@ int search_event(week_t *week, const char *query, event_t *results[]) {
     for(int i = 0; i<7; i++){
         event_t *event_ptr = week->days[i].events;
         while(event_ptr != NULL){
-            if(strstr(event_ptr->name, query) != NULL){
-                *results[index] = *event_ptr;
+            if(event_ptr->name != NULL && strstr(event_ptr->name, query) != NULL){
+                results[index] = event_ptr;
+                index++;
             }
             event_ptr = event_ptr->next;
         }
@@ -160,6 +175,7 @@ void free_week(week_t *week) {
         event_t *temp = events;
         while(events != NULL){
             temp = events;
+            free(temp->name);
             events = events->next;
             free(temp);
         }
