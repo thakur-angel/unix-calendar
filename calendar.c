@@ -41,7 +41,7 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
             if(day_events == NULL){
                 ptr->events = new_event;
                 ptr->num_events++;
-                new_event->id = id_values++;
+                new_event->id = ++id_values;
                 return new_event->id;
             }
             if(start_time < day_events->start_time){
@@ -53,7 +53,7 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
                 new_event->next = day_events;
                 ptr->num_events++;
                 ptr->events = new_event;
-                new_event->id = id_values++;
+                new_event->id = ++id_values;
                 return new_event->id;
             }
             while(day_events != NULL && day_events->next != NULL){
@@ -66,7 +66,7 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
                     new_event->next = day_events->next;
                     day_events->next = new_event;
                     ptr->num_events++;
-                    new_event->id = id_values++;
+                    new_event->id = ++id_values;
                     return new_event->id;
                 }
                 day_events = day_events->next;
@@ -79,7 +79,7 @@ int add_event(week_t *week, time_t start_time, time_t end_time, char *name){
                 }
                 day_events->next = new_event;
                 ptr->num_events++;
-                new_event->id = id_values++;
+                new_event->id = ++id_values;
                 return new_event->id;
             }
         }
