@@ -106,6 +106,8 @@ int remove_event(week_t *week, int id) {
                 if(prev_event == NULL){
                     event_t *temp = day_events;
                     week->days[i].events = day_events->next;
+                    free(temp->name);
+                    temp->name = NULL;
                     free(temp);
                     temp = NULL;
                     week->days[i].num_events--;
@@ -113,6 +115,8 @@ int remove_event(week_t *week, int id) {
                 }
                 prev_event->next = day_events->next;
                 week->days[i].num_events--;
+                free(day_events->name);
+                day_events->name = NULL;
                 free(day_events);
                 day_events = NULL;
                 return 0;
