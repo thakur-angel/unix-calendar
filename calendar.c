@@ -152,17 +152,17 @@ int reschedule_event(week_t *week, int id, time_t start_time, time_t end_time) {
     }
     char *copy_name = copy->name;
 
-    int remove_success = remove_event(week, id);
     id_values--;
     int add_success = add_event(week, start_time, end_time, copy_name);
 
     event_t *copy_t = find_event(week, add_success);
     if(copy_t == NULL){
-        return 1;
+        return -1;
     }
-    copy_t->id = id;
 
-    if(add_success != -1 && remove_success != -1){
+    if(add_success != -1){
+        remove_event(week, id);
+        copy_t->id = id;
         return 0;
     }
     return -1;
