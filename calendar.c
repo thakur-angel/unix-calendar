@@ -148,7 +148,7 @@ event_t *find_event(week_t *week, int id){
 int reschedule_event(week_t *week, int id, time_t start_time, time_t end_time) {
     event_t *copy = find_event(week, id);
     if(copy == NULL){
-        return -1;
+        return 1;
     }
     char *copy_name = copy->name;
 
@@ -158,7 +158,7 @@ int reschedule_event(week_t *week, int id, time_t start_time, time_t end_time) {
 
     event_t *copy_t = find_event(week, add_success);
     if(copy_t == NULL){
-        return -1;
+        return 1;
     }
     copy_t->id = id;
 
