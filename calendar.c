@@ -162,22 +162,31 @@ int reschedule_event(week_t *week, int id, time_t start_time, time_t end_time) {
     if(copy == NULL){
         return 1;
     }
-    char *copy_name = copy->name;
+    time_t original_start = copy->start_time;
+    time_t original_end = copy->end_time;
+    char *copy_name = malloc(strlen(copy->name) + 1);
+    strcpy(copy_name, copy->name);
 
+    remove_event(week, id);
     id_values--;
     int add_success = add_event(week, start_time, end_time, copy_name);
 
     event_t *copy_t = find_event(week, add_success);
-    if(copy_t == NULL){
+
+    if(copy_t == NULL || add_success == -1){
+        id_values--;
+        int readd = add_event(week, original_start, original_end, copy_name);
+        copy = find_event(week, readd);
+        copy->id = id;
+        free(copy_name);
+        copy_name = NULL;
         return -1;
     }
 
-    if(add_success != -1){
-        remove_event(week, id);
-        copy_t->id = id;
-        return 0;
-    }
-    return -1;
+    free(copy_name);
+    copy_name = NULL;
+    copy_t->id = id;
+    return 0;
 }
 
 int duplicate_event(week_t *week, int id, int day) {
